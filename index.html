@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はな ／ Hanabusa — 地方こそ、AIを。</title>
+<meta name="description" content="n8n × Claude Code × 仕組み化設計。『作業する人』から『設計する人』への移行を伴走する、もう一度始めたい人への案内人。">
+<meta property="og:title" content="はな ／ Hanabusa — 地方こそ、AIを。">
+<meta property="og:description" content="n8n × Claude Code × 仕組み化設計。もう一度始めたい人への、案内人。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFF6EC'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%23EC6E50'/%3E%3Ctext x='32' y='41' font-family='Georgia,serif' font-size='22' font-weight='700' text-anchor='middle' fill='%23FFF6EC'%3EH%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* 案A: 白ベース × 深朱 × 生成 × 古色の金 */
+    --cream:#FAFAF7;       /* ほぼ白・生成 */
+    --cream-2:#F3EEE4;     /* 生成 */
+    --cream-3:#E8DFC9;     /* 紙色 */
+    --ink:#1A1A1A;         /* 墨 */
+    --ink-2:#3D3D3D;
+    --ink-3:#7A7A7A;
+    --rule:#E4DED2;
+    --coral:#C9412E;       /* 深朱（main accent） */
+    --coral-d:#A6301F;     /* さらに深い朱 */
+    --coral-l:#F5D7CF;     /* 淡朱 */
+    --sea:#556B5E;         /* 深緑（sub・控えめ） */
+    --sea-d:#3A4A40;
+    --sea-l:#D8DED5;
+    --sun:#D4A843;         /* 古色の金 */
+    --sun-d:#A88531;
+    --navy:#1A1A1A;
+    --dark:#141414;
+    --dark-ink:#FAFAF7;
+    --dark-ink-2:#B8B2A7;
+    --dark-rule:#2C2C2C;
+    --serif:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+    --round:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+    --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+    --mono:"Inter",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--sans);
+    color:var(--ink);
+    background:#FFFFFF;
+    line-height:1.95;
+    font-feature-settings:"palt" 1;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+    overflow-x:hidden;
+  }
+  /* paper grain — subtle */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:1;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='280' height='280'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.15  0 0 0 0 0.1  0 0 0 0 0.05  0 0 0 0.35 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    opacity:.035; mix-blend-mode:multiply;
+  }
+
+  h1,h2,h3,h4{margin:0; font-family:var(--round); font-weight:700; line-height:1.45}
+  p{margin:0}
+  a{color:inherit; text-decoration:none}
+
+  .wrap{max-width:1160px; margin:0 auto; padding:0 clamp(20px,5vw,48px); position:relative; z-index:2}
+  section{position:relative}
+  .sec{padding:clamp(96px,12vw,168px) 0; position:relative}
+  .dark-sec{background:var(--dark); color:var(--dark-ink); position:relative; overflow:hidden}
+
+  /* ===== English section label (big, chuwrite-style) ===== */
+  .sectop{display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:clamp(56px,7vw,88px); text-align:center; position:relative; z-index:2}
+  .sectop .eyebrow{font-family:var(--mono); font-weight:600; font-size:12px; letter-spacing:.3em; color:var(--coral); text-transform:uppercase}
+  .sectop .enlabel{
+    font-family:var(--mono); font-weight:800;
+    font-size:clamp(48px,8vw,108px);
+    line-height:1; letter-spacing:.02em;
+    color:var(--ink);
+    position:relative;
+    padding:0 20px;
+  }
+  .sectop .enlabel::before,
+  .sectop .enlabel::after{
+    content:""; position:absolute; top:50%; width:clamp(32px,5vw,64px); height:3px;
+    background:var(--coral); border-radius:2px;
+  }
+  .sectop .enlabel::before{right:100%}
+  .sectop .enlabel::after{left:100%}
+  .sectop .jplabel{
+    font-family:var(--round); font-weight:700;
+    font-size:clamp(16px,1.8vw,20px);
+    color:var(--ink-2);
+    margin-top:8px;
+    letter-spacing:.05em;
+  }
+  .dark-sec .sectop .enlabel{color:var(--dark-ink)}
+  .dark-sec .sectop .jplabel{color:var(--dark-ink-2)}
+  .dark-sec .sectop .eyebrow{color:var(--coral-l)}
+
+  /* buttons — pill shape, chuwrite friendly */
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    padding:16px 30px;
+    border-radius:999px;
+    font-family:var(--round); font-weight:700;
+    font-size:15px; letter-spacing:.05em;
+    transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+    cursor:pointer; border:2px solid transparent;
+  }
+  .btn .arr{font-family:var(--mono); font-weight:700}
+  .btn-primary{background:var(--coral); color:#fff; box-shadow:0 6px 0 var(--coral-d)}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 8px 0 var(--coral-d)}
+  .btn-primary:active{transform:translateY(2px); box-shadow:0 2px 0 var(--coral-d)}
+  .btn-ghost{background:#fff; color:var(--ink); border-color:var(--ink); box-shadow:0 6px 0 var(--ink)}
+  .btn-ghost:hover{transform:translateY(-2px); box-shadow:0 8px 0 var(--ink)}
+  .dark-sec .btn-ghost{background:transparent; color:var(--dark-ink); border-color:var(--dark-ink); box-shadow:0 6px 0 var(--coral)}
+
+  /* reveal */
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .8s ease-out, transform .8s ease-out}
+  .reveal.in{opacity:1; transform:none}
+
+  /* ===== blob decorations ===== */
+  .blob{position:absolute; border-radius:50%; filter:blur(40px); opacity:.55; pointer-events:none; z-index:0}
+
+  /* ===== HERO ===== */
+  .hero{
+    min-height:100vh;
+    display:flex; align-items:center;
+    padding:clamp(100px,12vw,160px) 0 clamp(64px,8vw,96px);
+    background:#FFFFFF;
+    position:relative; overflow:hidden;
+  }
+  .hero .blob-1{width:460px; height:460px; background:var(--coral-l); top:-12%; right:-10%; opacity:.55}
+  .hero .blob-2{width:380px; height:380px; background:var(--cream-2); bottom:-10%; left:-8%; opacity:.8}
+  .hero .blob-3{width:160px; height:160px; background:var(--sun); top:62%; left:58%; opacity:.18}
+
+  .hero-inner{display:block; position:relative; z-index:2; max-width:880px}
+
+  .hero-kicker{
+    display:inline-flex; align-items:center; gap:12px;
+    font-family:var(--round); font-weight:700;
+    padding:10px 20px;
+    background:#fff;
+    border:2px solid var(--ink);
+    border-radius:999px;
+    box-shadow:4px 4px 0 var(--ink);
+    font-size:13px; letter-spacing:.1em;
+    margin-bottom:36px;
+  }
+  .hero-kicker .dot{width:8px; height:8px; background:var(--coral); border-radius:50%}
+
+  .hero-title{
+    font-family:var(--serif); font-weight:600;
+    font-size:clamp(44px,7.5vw,96px);
+    line-height:1.2; letter-spacing:.02em;
+    color:var(--ink);
+    margin-bottom:32px;
+  }
+  .hero-title .marker{
+    position:relative; display:inline-block; color:var(--coral-d); z-index:1;
+  }
+  .hero-title .marker::before{
+    content:""; position:absolute; left:-4px; right:-4px; bottom:4%; height:30%;
+    background:var(--sun); opacity:.55; z-index:-1; border-radius:4px;
+    transform:rotate(-1deg);
+  }
+  .hero-title .wavy{
+    display:inline-block; position:relative;
+  }
+  .hero-title .wavy::after{
+    content:""; position:absolute; left:0; right:0; bottom:-10px; height:10px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 8'><path d='M0 4 Q 10 0 20 4 T 40 4 T 60 4 T 80 4' fill='none' stroke='%23EC6E50' stroke-width='2.5' stroke-linecap='round'/></svg>");
+    background-repeat:repeat-x; background-size:80px 8px;
+  }
+
+  .hero-sub{
+    font-family:var(--round); font-weight:500;
+    font-size:clamp(17px,1.8vw,22px);
+    color:var(--ink-2);
+    line-height:2; margin-bottom:24px;
+    letter-spacing:.04em;
+  }
+  .hero-note{
+    display:inline-block;
+    font-family:var(--round); font-weight:700;
+    font-size:14px;
+    background:var(--ink); color:var(--cream);
+    padding:6px 16px; border-radius:999px;
+    margin-bottom:32px; letter-spacing:.08em;
+  }
+  .hero-tag{
+    font-family:var(--mono); font-weight:600;
+    font-size:13px; letter-spacing:.12em;
+    color:var(--ink-2); margin-bottom:40px;
+  }
+  .hero-tag .sep{color:var(--coral); margin:0 10px}
+
+  .hero-ctas{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:48px}
+  .hero-ctas .btn{white-space:nowrap}
+
+  /* stat chips */
+  .hero-nums{display:flex; gap:12px; flex-wrap:wrap}
+  .hero-nums .chip{
+    background:#fff; border:2px solid var(--ink);
+    border-radius:18px; padding:14px 22px;
+    box-shadow:4px 4px 0 var(--ink);
+    display:flex; flex-direction:column; gap:2px;
+    min-width:140px;
+  }
+  .hero-nums .chip .val{font-family:var(--mono); font-weight:800; font-size:26px; color:var(--coral-d); letter-spacing:.02em}
+  .hero-nums .chip .val .plus{color:var(--sea); font-size:18px}
+  .hero-nums .chip .lbl{font-family:var(--round); font-weight:700; font-size:12px; color:var(--ink-2); letter-spacing:.08em}
+
+  /* hero visual (right side) — placeholder illustration block */
+  .hero-visual{
+    position:relative; width:100%; max-width:460px; min-height:440px; margin-left:auto;
+  }
+  @media (max-width: 900px){
+    .hero-inner{grid-template-columns:1fr}
+    .hero-visual{min-height:380px; margin:32px auto 0}
+  }
+  .hero-visual .card{
+    position:absolute; background:#fff;
+    border:2px solid var(--ink); border-radius:24px;
+    box-shadow:6px 6px 0 var(--ink);
+    padding:20px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .hero-visual .c1{top:0; left:0; width:62%;}
+  .hero-visual .c2{top:18%; right:0; width:52%; background:var(--sea-l)}
+  .hero-visual .c3{bottom:0; left:12%; width:70%; background:var(--coral-l)}
+  .hv-label{font-family:var(--mono); font-weight:700; font-size:10px; letter-spacing:.22em; color:var(--ink-2); text-transform:uppercase}
+  .hv-val{font-family:var(--round); font-weight:900; font-size:clamp(20px,2.4vw,30px); color:var(--ink); line-height:1.2}
+  .hv-bar{height:8px; border-radius:4px; background:var(--cream-3); position:relative; overflow:hidden}
+  .hv-bar::after{content:""; position:absolute; left:0; top:0; height:100%; width:var(--w,70%); background:var(--coral); border-radius:4px}
+  .hv-dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--coral); margin-right:6px}
+  .hv-chip{font-family:var(--mono); font-weight:700; font-size:11px; background:var(--ink); color:var(--cream); padding:4px 10px; border-radius:999px; align-self:flex-start}
+
+  /* ===== PHILOSOPHY ===== */
+  .philo{background:#FFFFFF; overflow:hidden}
+  .philo .blob-1{width:420px; height:420px; background:var(--coral-l); top:10%; left:-8%; opacity:.4}
+  .philo .blob-2{width:360px; height:360px; background:var(--sea-l); bottom:0; right:-6%; opacity:.45}
+  .philo-list{display:flex; flex-direction:column; gap:clamp(28px,4vw,44px); max-width:960px; margin:0 auto}
+  .philo-item{
+    display:flex; gap:clamp(16px,2.5vw,32px); align-items:center;
+    background:#fff; border:2px solid var(--ink); border-radius:28px;
+    padding:clamp(28px,4vw,48px);
+    box-shadow:6px 6px 0 var(--ink);
+    position:relative;
+  }
+  .philo-item:nth-child(2){margin-left:clamp(0px,6vw,60px); background:var(--cream-2)}
+  .philo-item:nth-child(3){margin-left:clamp(0px,12vw,120px); background:var(--coral-l)}
+  .philo-no{
+    font-family:var(--mono); font-weight:800;
+    font-size:clamp(40px,5vw,72px); color:var(--coral);
+    min-width:clamp(60px,7vw,100px);
+    line-height:1;
+  }
+  .philo-text{
+    font-family:var(--serif); font-weight:600;
+    font-size:clamp(24px,4.2vw,52px);
+    line-height:1.3; letter-spacing:.03em;
+    color:var(--ink); flex:1;
+  }
+  .philo-text .em{color:var(--coral-d); position:relative}
+  .philo-text .em::after{content:""; position:absolute; left:0; right:0; bottom:-4px; height:6px; background:var(--sun); opacity:.6; border-radius:3px; z-index:-1}
+  .philo-foot{
+    text-align:center; margin-top:64px;
+    font-family:var(--round); font-weight:700;
+    font-size:15px; color:var(--ink-2); letter-spacing:.06em;
+  }
+
+  /* ===== PROBLEM (chuwrite ISSUES style — numbered blocks 01-04) ===== */
+  .problem{background:var(--cream)}
+  .prob-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:clamp(20px,3vw,36px);
+    margin-bottom:clamp(48px,6vw,80px);
+  }
+  .prob-card{
+    background:#fff; border:2px solid var(--ink); border-radius:24px;
+    padding:clamp(32px,4vw,48px);
+    box-shadow:6px 6px 0 var(--ink);
+    position:relative;
+  }
+  .prob-card .n{
+    font-family:var(--mono); font-weight:800;
+    font-size:72px; line-height:1; color:var(--coral);
+    margin-bottom:8px;
+  }
+  .prob-card h3{
+    font-family:var(--round); font-weight:900;
+    font-size:clamp(22px,2.6vw,30px);
+    color:var(--ink); margin-bottom:20px; line-height:1.5;
+  }
+  .prob-card .stat{
+    background:var(--cream-2); border-radius:14px;
+    padding:16px 20px; margin:20px 0;
+    font-family:var(--mono); font-weight:600; font-size:13px;
+    color:var(--ink-2); line-height:1.9;
+  }
+  .prob-card .stat b{color:var(--coral-d); font-weight:800; font-size:16px}
+  .prob-card .body{
+    font-family:var(--round); font-weight:500;
+    font-size:15px; line-height:2; color:var(--ink-2);
+  }
+  .prob-card .source{
+    margin-top:20px; font-family:var(--mono); font-size:11px;
+    color:var(--ink-3); letter-spacing:.08em;
+  }
+  .prob-card .tag{
+    position:absolute; top:-12px; left:32px;
+    background:var(--ink); color:var(--cream);
+    padding:6px 16px; border-radius:999px;
+    font-family:var(--round); font-weight:700; font-size:12px; letter-spacing:.14em;
+  }
+
+  .prob-conclusion{
+    background:var(--ink); color:var(--cream);
+    border-radius:28px;
+    padding:clamp(40px,5vw,72px) clamp(32px,5vw,64px);
+    text-align:center;
+    position:relative; overflow:hidden;
+    box-shadow:8px 8px 0 var(--coral);
+  }
+  .prob-conclusion::before{
+    content:""; position:absolute; top:-60px; right:-60px;
+    width:200px; height:200px; background:var(--coral); border-radius:50%;
+    opacity:.2;
+  }
+  .prob-conclusion::after{
+    content:""; position:absolute; bottom:-80px; left:-40px;
+    width:240px; height:240px; background:var(--sea); border-radius:50%;
+    opacity:.25;
+  }
+  .prob-conclusion p{
+    font-family:var(--serif); font-weight:600;
+    font-size:clamp(18px,2.2vw,26px);
+    line-height:2; letter-spacing:.04em;
+    position:relative; z-index:1;
+  }
+  .prob-conclusion .accent{
+    display:inline-block;
+    background:var(--sun); color:var(--ink);
+    padding:2px 12px; border-radius:8px;
+    font-weight:800;
+  }
+
+  /* ===== WHAT I DO ===== */
+  .wid{background:#FFFFFF; overflow:hidden}
+  .wid .blob-1{width:400px; height:400px; background:var(--sun); top:20%; right:-10%; opacity:.25}
+  .wid-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr);
+    gap:clamp(20px,3vw,32px);
+  }
+  .wid-card{
+    background:#fff; border:2px solid var(--ink); border-radius:24px;
+    padding:clamp(28px,3.5vw,44px);
+    box-shadow:6px 6px 0 var(--ink);
+    display:flex; flex-direction:column;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .wid-card:hover{transform:translate(-2px,-2px); box-shadow:8px 8px 0 var(--ink)}
+  .wid-card:nth-child(1){background:#fff}
+  .wid-card:nth-child(2){background:var(--cream-2)}
+  .wid-card:nth-child(3){background:var(--sea-l)}
+  .wid-card .icon{
+    width:64px; height:64px; border-radius:18px;
+    background:var(--coral); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-weight:800; font-size:22px;
+    margin-bottom:24px;
+    box-shadow:3px 3px 0 var(--ink);
+  }
+  .wid-card:nth-child(2) .icon{background:var(--sea)}
+  .wid-card:nth-child(3) .icon{background:var(--sun); color:var(--ink)}
+  .wid-card h3{
+    font-family:var(--round); font-weight:900;
+    font-size:clamp(20px,2.2vw,26px);
+    margin-bottom:14px; line-height:1.5;
+  }
+  .wid-card p{font-family:var(--round); font-weight:500; font-size:14.5px; color:var(--ink-2); line-height:2}
+
+  /* ===== WORKS ===== */
+  .works{background:var(--cream); overflow:hidden}
+  .works .blob-1{width:380px; height:380px; background:var(--coral-l); top:5%; left:-8%; opacity:.5}
+  .works-grid{
+    display:grid; grid-template-columns:repeat(6,1fr);
+    gap:clamp(20px,2.5vw,28px);
+  }
+  .work{
+    background:#fff; border:2px solid var(--ink); border-radius:24px;
+    padding:clamp(28px,3.2vw,40px);
+    box-shadow:6px 6px 0 var(--ink);
+    display:flex; flex-direction:column;
+    transition:transform .25s ease, box-shadow .25s ease;
+    position:relative;
+  }
+  .work:hover{transform:translate(-2px,-2px); box-shadow:8px 8px 0 var(--ink)}
+  .work .kicker{
+    font-family:var(--mono); font-weight:700;
+    font-size:11px; letter-spacing:.24em; color:var(--coral);
+    text-transform:uppercase; margin-bottom:12px;
+  }
+  .work h3{
+    font-family:var(--round); font-weight:900;
+    font-size:clamp(20px,2.2vw,26px);
+    line-height:1.45; margin-bottom:10px; color:var(--ink);
+  }
+  .work .sub{
+    font-family:var(--round); font-weight:700;
+    color:var(--sea-d); font-size:14px; margin-bottom:22px;
+  }
+  .work p{font-family:var(--round); font-weight:500; font-size:14.5px; color:var(--ink-2); line-height:2}
+  .work ul{list-style:none; padding:0; margin:16px 0 0}
+  .work li{
+    font-family:var(--round); font-weight:500;
+    font-size:14px; color:var(--ink-2); line-height:2;
+    padding-left:24px; position:relative;
+  }
+  .work li::before{
+    content:"✓"; position:absolute; left:0; top:0;
+    color:var(--coral); font-weight:800; font-family:var(--mono);
+  }
+
+  /* Featured */
+  .work-1{
+    grid-column:span 6;
+    display:grid; grid-template-columns:1.2fr 1fr;
+    gap:clamp(28px,4vw,56px);
+    padding:clamp(36px,4.5vw,56px);
+    background:var(--ink); color:var(--cream);
+    position:relative; overflow:hidden;
+  }
+  .work-visual{
+    margin:18px 0 28px; border-radius:16px; overflow:hidden;
+    border:1px solid rgba(255,255,255,.08);
+    background:#000;
+    aspect-ratio:1280/670;
+  }
+  .work-visual img{width:100%; height:100%; object-fit:cover; display:block}
+  .work-1::before{
+    content:""; position:absolute; top:-80px; right:-80px;
+    width:280px; height:280px; background:var(--coral); border-radius:50%;
+    opacity:.35; filter:blur(4px);
+  }
+  .work-1::after{
+    content:""; position:absolute; bottom:-60px; left:30%;
+    width:200px; height:200px; background:var(--sun); border-radius:50%;
+    opacity:.2; filter:blur(4px);
+  }
+  .work-1 > *{position:relative; z-index:1}
+  .work-1 .featured-badge{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--coral); color:#fff;
+    padding:6px 16px; border-radius:999px;
+    font-family:var(--round); font-weight:800; font-size:12px;
+    letter-spacing:.14em; margin-bottom:20px;
+  }
+  .work-1 .featured-badge::before{content:"★"; font-size:13px}
+  .work-1 h3{color:var(--cream); font-size:clamp(28px,3.6vw,42px); margin-bottom:12px}
+  .work-1 .sub{color:var(--coral-l); font-size:16px; margin-bottom:24px}
+  .work-1 p{color:var(--dark-ink-2); font-size:15px}
+  .work-1 li{color:var(--dark-ink)}
+  .work-1 li::before{color:var(--sun)}
+  .work-1 .work-right{display:flex; flex-direction:column; justify-content:space-between; gap:32px}
+  .work-1 .price-box{
+    background:var(--cream); color:var(--ink);
+    border-radius:20px; padding:24px 28px;
+    border:2px solid var(--cream);
+  }
+  .work-1 .price-box .kicker-p{
+    font-family:var(--mono); font-weight:700; font-size:11px;
+    letter-spacing:.2em; color:var(--coral); text-transform:uppercase;
+    margin-bottom:4px;
+  }
+  .work-1 .price{font-family:var(--mono); font-weight:800; font-size:34px; color:var(--ink); letter-spacing:.02em}
+  .work-1 .price .yen{font-size:20px; color:var(--coral); margin-right:2px}
+  .work-1 .price-note{font-family:var(--round); font-weight:500; font-size:12px; color:var(--ink-2); margin-top:2px}
+  .work-1 .hairline{
+    font-family:var(--mono); font-size:11px; letter-spacing:.22em;
+    color:var(--coral-l); margin-top:20px; padding-top:16px;
+    border-top:1px dashed var(--dark-rule);
+  }
+
+  .work-2{grid-column:span 3; background:#fff}
+  .work-3{grid-column:span 3; background:var(--sea-l)}
+  .work-4{grid-column:span 3; background:var(--coral-l)}
+  .work-5{grid-column:span 3; background:var(--cream-2)}
+
+  /* ===== ABOUT ===== */
+  .about{background:var(--navy); color:var(--dark-ink); overflow:hidden}
+  .about .blob-1{width:500px; height:500px; background:var(--coral); top:-15%; right:-10%; opacity:.15}
+  .about .blob-2{width:400px; height:400px; background:var(--sea); bottom:5%; left:-10%; opacity:.12}
+  .about .sectop .enlabel{color:var(--cream)}
+  .about .sectop .enlabel::before, .about .sectop .enlabel::after{background:var(--coral-l)}
+
+  .about-top{
+    display:grid; grid-template-columns:300px 1fr;
+    gap:clamp(32px,5vw,64px);
+    align-items:start;
+  }
+  .about-photo{
+    aspect-ratio:1/1; background:var(--cream-2);
+    border:2px solid var(--cream);
+    border-radius:24px;
+    overflow:hidden;
+    position:relative;
+    box-shadow:10px 10px 0 var(--coral);
+  }
+  .about-photo img{width:100%; height:100%; object-fit:cover; display:block}
+  .about-photo span{display:none}
+  .about-meta{display:flex; flex-direction:column; gap:2px}
+  .about-meta .row{
+    display:grid; grid-template-columns:100px 1fr;
+    gap:20px; align-items:baseline;
+    padding:18px 0; border-bottom:1px dashed var(--dark-rule);
+  }
+  .about-meta .k{font-family:var(--mono); font-weight:700; font-size:11px; letter-spacing:.24em; color:var(--coral-l); text-transform:uppercase}
+  .about-meta .v{font-family:var(--round); font-weight:700; font-size:18px; color:var(--cream)}
+
+  .about-story{max-width:800px; margin:clamp(56px,7vw,88px) auto 0}
+  .about-story p{
+    font-family:var(--serif); font-weight:500;
+    font-size:clamp(17px,1.8vw,21px); line-height:2.2;
+    color:var(--dark-ink); margin-bottom:28px; letter-spacing:.06em;
+  }
+  .about-story .big{
+    font-family:var(--serif); font-weight:600;
+    font-size:clamp(22px,2.6vw,32px); line-height:1.9;
+    color:var(--cream); margin:36px 0;
+    padding:clamp(28px,4vw,44px);
+    background:rgba(236,110,80,.08);
+    border-left:4px solid var(--coral);
+    border-radius:0 16px 16px 0;
+  }
+
+  .timeline{
+    margin-top:clamp(64px,8vw,104px);
+    background:rgba(255,246,236,.04);
+    border-radius:24px; padding:clamp(24px,3vw,40px);
+    border:1px dashed var(--dark-rule);
+  }
+  .tl-row{
+    display:grid; grid-template-columns:220px 1fr;
+    gap:32px; padding:20px 0;
+    border-bottom:1px dashed var(--dark-rule);
+    align-items:baseline;
+  }
+  .tl-row:last-child{border-bottom:none}
+  .tl-row .year{font-family:var(--mono); font-weight:700; font-size:13px; color:var(--coral-l); letter-spacing:.1em}
+  .tl-row .ev{font-family:var(--round); font-weight:500; font-size:16px; color:var(--dark-ink); line-height:1.8}
+  .tl-row.now{background:rgba(236,110,80,.1); margin:0 -20px; padding:20px; border-radius:16px; border:none}
+  .tl-row.now .year{color:var(--sun)}
+  .tl-row.now .ev{color:var(--cream); font-weight:700}
+
+  .kohaku{
+    margin-top:clamp(64px,8vw,104px);
+    background:#fff; color:var(--ink);
+    border-radius:24px; padding:clamp(32px,4vw,56px);
+    box-shadow:8px 8px 0 var(--coral);
+    border:2px solid var(--cream);
+    position:relative;
+  }
+  .kohaku .lbl{
+    display:inline-block;
+    background:var(--coral); color:#fff;
+    padding:6px 16px; border-radius:999px;
+    font-family:var(--round); font-weight:800; font-size:12px; letter-spacing:.14em;
+    margin-bottom:16px;
+  }
+  .kohaku h3{font-family:var(--round); font-weight:900; font-size:clamp(24px,2.8vw,34px); color:var(--ink); margin-bottom:20px}
+  .kohaku p{font-family:var(--round); font-weight:500; color:var(--ink-2); font-size:15px; line-height:2; margin-bottom:20px}
+  .kohaku blockquote{
+    font-family:var(--serif); font-weight:600;
+    font-size:clamp(18px,2.2vw,24px); line-height:2;
+    color:var(--ink); margin:28px 0;
+    padding:clamp(24px,3vw,36px);
+    background:var(--cream-2); border-radius:16px;
+    border-left:4px solid var(--coral);
+    letter-spacing:.04em;
+  }
+
+  /* ===== VOICES ===== */
+  .voices{background:var(--cream); overflow:hidden}
+  .voices .blob-1{width:360px; height:360px; background:var(--sea-l); top:30%; right:-8%; opacity:.5}
+  .voices-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(24px,3vw,36px)}
+  .voice{
+    background:#fff; border:2px solid var(--ink); border-radius:24px;
+    padding:clamp(28px,3.2vw,40px);
+    box-shadow:6px 6px 0 var(--ink);
+    position:relative;
+  }
+  .voice:nth-child(2){background:var(--cream-2); transform:translateY(20px)}
+  .voice:nth-child(3){background:var(--coral-l)}
+  .voice .q{
+    position:absolute; top:-20px; left:24px;
+    width:50px; height:50px; border-radius:50%;
+    background:var(--coral); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--serif); font-size:32px; font-weight:700;
+    box-shadow:3px 3px 0 var(--ink);
+    padding-top:8px; line-height:1;
+  }
+  .voice .num{
+    font-family:var(--mono); font-weight:700; font-size:11px;
+    letter-spacing:.26em; color:var(--ink-3);
+    margin:8px 0 20px; text-transform:uppercase; display:block;
+  }
+  .voice p{
+    font-family:var(--round); font-weight:500;
+    font-size:15px; line-height:2;
+    color:var(--ink); margin-bottom:20px;
+  }
+  .voice .who{
+    font-family:var(--round); font-weight:700;
+    font-size:13px; color:var(--ink-2);
+    padding-top:16px; border-top:1px dashed var(--ink);
+    letter-spacing:.08em;
+  }
+
+  /* ===== CLOSING ===== */
+  .closing{text-align:center; padding:clamp(100px,14vw,180px) 0}
+  .closing .blob-1{width:500px; height:500px; background:var(--coral); top:-20%; left:50%; transform:translateX(-50%); opacity:.18}
+  .closing .blob-2{width:360px; height:360px; background:var(--sea); bottom:-10%; left:-10%; opacity:.15}
+  .closing-inner{max-width:860px; margin:0 auto; position:relative; z-index:2}
+  .closing h2{
+    font-family:var(--serif); font-weight:600;
+    font-size:clamp(32px,5.6vw,72px); line-height:1.4;
+    color:var(--cream); margin-bottom:32px; letter-spacing:.04em;
+  }
+  .closing h2 .em{color:var(--sun); position:relative}
+  .closing h2 .em::after{
+    content:""; position:absolute; left:0; right:0; bottom:-8px; height:8px;
+    background:var(--coral); opacity:.6; border-radius:4px; z-index:-1;
+  }
+  .closing .sub{
+    font-family:var(--round); font-weight:700;
+    font-size:clamp(18px,2.2vw,26px);
+    color:var(--coral-l); line-height:2;
+    letter-spacing:.06em; margin-bottom:48px;
+  }
+  .closing .body{
+    font-family:var(--round); font-weight:500;
+    font-size:16px; color:var(--dark-ink-2); line-height:2.2;
+    letter-spacing:.06em;
+  }
+
+  /* ===== CONTACT ===== */
+  .contact{background:#FFFFFF}
+  .contact-grid{display:flex; flex-direction:column; gap:20px}
+  .contact-block{
+    background:#fff; border:2px solid var(--ink); border-radius:24px;
+    padding:clamp(28px,3.5vw,44px);
+    box-shadow:6px 6px 0 var(--ink);
+    display:grid; grid-template-columns:280px 1fr;
+    gap:clamp(24px,4vw,48px);
+    align-items:start;
+  }
+  .contact-block .ck{
+    font-family:var(--mono); font-weight:800;
+    font-size:12px; letter-spacing:.26em;
+    color:var(--coral); text-transform:uppercase;
+  }
+  .contact-block .ct{
+    font-family:var(--round); font-weight:900;
+    font-size:clamp(20px,2.4vw,28px); line-height:1.4;
+    color:var(--ink); margin-top:4px;
+  }
+  .contact-block ul{list-style:none; padding:0; margin:0}
+  .contact-block li{
+    display:grid; grid-template-columns:140px 1fr auto;
+    gap:20px; padding:18px 0;
+    border-bottom:1px dashed var(--rule);
+    align-items:center;
+  }
+  .contact-block li:last-child{border-bottom:none}
+  .contact-block .lbl{
+    font-family:var(--mono); font-weight:700;
+    font-size:12px; letter-spacing:.12em;
+    color:var(--ink-2);
+  }
+  .contact-block .val{font-family:var(--round); font-weight:600; color:var(--ink); font-size:15px}
+  .contact-block .val.mono{font-family:var(--mono); font-weight:600; letter-spacing:.04em}
+  .contact-block .val a{border-bottom:2px solid var(--coral); padding-bottom:1px}
+  .contact-block .meta{
+    font-family:var(--mono); font-weight:600;
+    font-size:11px; color:var(--ink-3); letter-spacing:.12em;
+  }
+  .placeholder{
+    display:inline-block; font-family:var(--mono); font-weight:700;
+    font-size:11px; letter-spacing:.16em;
+    color:var(--coral-d); background:var(--coral-l);
+    padding:4px 12px; border-radius:999px;
+    border:1px dashed var(--coral-d);
+  }
+
+  /* ===== FOOTER ===== */
+  footer{background:var(--dark); color:var(--dark-ink); padding:clamp(64px,8vw,96px) 0 48px; text-align:center; position:relative; overflow:hidden}
+  footer .blob-1{width:300px; height:300px; background:var(--coral); bottom:-50%; left:50%; transform:translateX(-50%); opacity:.15}
+  .foot-mark{position:relative; z-index:2}
+  .foot-mark .logo{
+    font-family:var(--serif); font-weight:700;
+    font-size:clamp(28px,3.2vw,40px);
+    color:var(--cream); margin-bottom:10px; letter-spacing:.06em;
+  }
+  .foot-mark .tag{
+    font-family:var(--mono); font-weight:600;
+    font-size:12px; letter-spacing:.22em;
+    color:var(--dark-ink-2); margin-bottom:28px;
+  }
+  .foot-mark .place{
+    font-family:var(--round); font-weight:500;
+    font-size:16px; color:var(--dark-ink); letter-spacing:.1em;
+    margin-bottom:44px; line-height:2;
+  }
+  .foot-mark .place .flame{color:var(--coral); font-weight:700}
+  .foot-div{
+    width:60px; height:3px; background:var(--coral);
+    border-radius:2px; margin:0 auto 32px;
+  }
+  .foot-credit{
+    font-family:var(--mono); font-weight:600;
+    font-size:11px; letter-spacing:.24em;
+    color:var(--dark-ink-2); opacity:.7;
+  }
+  .foot-credit .c2{margin-top:10px; opacity:.6}
+
+  /* ===== responsive ===== */
+  @media (max-width:1024px){
+    .hero-inner{grid-template-columns:1fr; gap:48px}
+    .hero-visual{max-width:380px; margin:0 auto}
+    .prob-grid,.wid-grid{grid-template-columns:1fr 1fr}
+    .voices-grid{grid-template-columns:1fr 1fr}
+    .work-1{grid-template-columns:1fr}
+    .about-top{grid-template-columns:1fr; max-width:520px; margin:0 auto}
+    .about-photo{max-width:300px}
+  }
+  @media (max-width:720px){
+    .prob-grid,.wid-grid,.voices-grid,.works-grid{grid-template-columns:1fr}
+    .work-2,.work-3,.work-4,.work-5{grid-column:span 1}
+    .philo-item{flex-direction:column; text-align:center; gap:16px}
+    .philo-item:nth-child(2),.philo-item:nth-child(3){margin-left:0}
+    .tl-row{grid-template-columns:1fr; gap:6px}
+    .contact-block{grid-template-columns:1fr; gap:20px}
+    .contact-block li{grid-template-columns:1fr; gap:4px; padding:14px 0}
+    .about-meta .row{grid-template-columns:80px 1fr}
+    .sectop .enlabel::before,.sectop .enlabel::after{display:none}
+    .voice:nth-child(2){transform:none}
+  }
+
+  ::selection{background:var(--coral); color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" data-screen-label="01 Hero">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="wrap">
+    <div class="hero-inner">
+      <div>
+        <h1 class="hero-title reveal">
+          <span class="wavy">地方</span>こそ、<br>
+          <span class="marker">AI</span>を。
+        </h1>
+        <p class="hero-sub reveal">人を増やすのではなく、<br>仕組みを採用する。</p>
+        <div class="reveal"><span class="hero-note">もう一度始めたい人への、案内人</span></div>
+        <p class="hero-tag reveal">n8n<span class="sep">×</span>Claude Code<span class="sep">×</span>仕組み化設計</p>
+
+        <div class="hero-ctas reveal">
+          <a href="#works" class="btn btn-primary"><span class="arr">▸</span> Works を見る</a>
+          <a href="https://x.com/hanabusa104" target="_blank" rel="noopener" class="btn btn-ghost"><span class="arr">▸</span> X でフォロー</a>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PHILOSOPHY ===================== -->
+<section class="sec philo" data-screen-label="02 Philosophy">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="wrap">
+    <div class="sectop reveal">
+      <div class="eyebrow">— 02 —</div>
+      <div class="enlabel">PHILOSOPHY</div>
+      <div class="jplabel">私の旗印、3つ。</div>
+    </div>
+    <div class="philo-list">
+      <div class="philo-item reveal">
+        <div class="philo-no">01</div>
+        <div class="philo-text">地方こそ、<span class="em">AI</span>を。</div>
+      </div>
+      <div class="philo-item reveal">
+        <div class="philo-no">02</div>
+        <div class="philo-text">n8nは、<br>楽するためじゃない。</div>
+      </div>
+      <div class="philo-item reveal">
+        <div class="philo-no">03</div>
+        <div class="philo-text">大事なものに、<br>時間を使い直す。</div>
+      </div>
+    </div>
+    <p class="philo-foot reveal">この3つが、私のすべての仕事の底にあります。</p>
+  </div>
+</section>
+
+<!-- ===================== PROBLEM ===================== -->
+<section class="sec problem" data-screen-label="03 Problem">
+  <div class="wrap">
+    <div class="sectop reveal">
+      <div class="eyebrow">— 03 —</div>
+      <div class="enlabel">ISSUES</div>
+      <div class="jplabel">いま、現場で起きていること。</div>
+    </div>
+
+    <div class="prob-grid">
+      <div class="prob-card reveal">
+        <span class="tag">法人の現場</span>
+        <div class="n">01</div>
+        <h3>会社が、人で潰れてゆく。</h3>
+        <div class="stat">
+          2025年度　<b>人手不足倒産 441件</b>（過去最多）<br>
+          従業員退職型倒産　<b>118件</b>（過去最多）
+        </div>
+        <p class="body">採用できない。続かない。賃上げに追随できない。「人を増やす」という解き方が、もう限界に来ています。</p>
+        <p class="source">出典：帝国データバンク 2026/4/9</p>
+      </div>
+      <div class="prob-card reveal">
+        <span class="tag">個人の現場</span>
+        <div class="n">02</div>
+        <h3>AIを、触ってはいる。けれど。</h3>
+        <div class="stat">
+          生成AI業務利用者　<b>1,840万人</b>。<br>
+          でも、時間が減ったのは <b>4人に1人</b>だけ。
+        </div>
+        <p class="body">ChatGPTで作れるようになった。でも、作った後の「回す作業」は、全部手のまま。</p>
+        <p class="source">出典：パーソル総研 2026/2/3</p>
+      </div>
+    </div>
+
+    <div class="prob-conclusion reveal">
+      <p>
+        どちらも、構造は同じです。<br>
+        人を雇うのでも、ツールを増やすのでもなく、<br>
+        <span class="accent">仕組みを採用する側</span>に回る。<br>
+        それが、今から間に合う唯一の道だと考えています。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WHAT I DO ===================== -->
+<section class="sec wid" data-screen-label="04 What I Do">
+  <div class="blob blob-1"></div>
+  <div class="wrap">
+    <div class="sectop reveal">
+      <div class="eyebrow">— 04 —</div>
+      <div class="enlabel">WHAT I DO</div>
+      <div class="jplabel">3本の柱。</div>
+    </div>
+    <div class="wid-grid">
+      <div class="wid-card reveal">
+        <div class="icon">01</div>
+        <h3>n8n 仕組み化設計</h3>
+        <p>500本超のワークフロー設計実績。手作業を「再設計」して、寝ている間も動く仕組みに変える。</p>
+      </div>
+      <div class="wid-card reveal">
+        <div class="icon">02</div>
+        <h3>教材・コンテンツ制作</h3>
+        <p>n8n完全攻略バイブル、LIVE配信、メルマガ、X発信。一度諦めた人が、もう一度動き出すための地図を届ける。</p>
+      </div>
+      <div class="wid-card reveal">
+        <div class="icon">03</div>
+        <h3>コミュニティ運営</h3>
+        <p>LINE 229名、Discord 150名、累計 379名。Claude Code × n8nで学び合う、日本語コミュニティを運営。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== WORKS ===================== -->
+<section class="sec works" id="works" data-screen-label="05 Works">
+  <div class="blob blob-1"></div>
+  <div class="wrap">
+    <div class="sectop reveal">
+      <div class="eyebrow">— 05 —</div>
+      <div class="enlabel">WORKS</div>
+      <div class="jplabel">これまで、作ってきたもの。</div>
+    </div>
+    <div class="works-grid">
+
+      <article class="work work-1 reveal">
+        <div>
+          <div class="featured-badge">Featured</div>
+          <div class="work-visual">
+            <img src="assets/n8n-mainvisual.png" alt="n8n完全攻略バイブル メインビジュアル" loading="lazy">
+          </div>
+          <h3>n8n完全攻略バイブル</h3>
+          <div class="sub">手作業を仕組みに変える、実践講座</div>
+          <p>工場10年 → AI独立 → 月180時間の手作業。そこから「仕組みを持つ側」に移るための、n8n実戦メソッド。</p>
+          <ul>
+            <li>カリキュラム全5章（5層構造）</li>
+            <li>111本テンプレート全日本語解説</li>
+            <li>30日Discordサポート</li>
+            <li>10大特典</li>
+          </ul>
+        </div>
+        <div class="work-right">
+          <div class="price-box">
+            <div class="kicker-p">Price</div>
+            <div class="price"><span class="yen">¥</span>9,800</div>
+            <div class="price-note">〜50部限定 ／ 以降順次値上げ</div>
+          </div>
+          <div>
+            <a href="https://brain-market.com/u/hanabusa104/a/bzIzNxQjMgoTZsNWa0JXY" target="_blank" rel="noopener" class="btn btn-primary"><span class="arr">▸</span> Brainで詳細を見る</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="work work-2 reveal">
+        <div class="kicker">02 / Design</div>
+        <h3>500本超<br>ワークフロー設計</h3>
+        <div class="sub">n8n ワークフロー 累計 500本以上</div>
+        <p>個人・小規模事業者の手作業を、寝ている間も動く仕組みに再設計。その中から再現性・収益接続の2基準で厳選した<b>111本</b>を講座に同梱。</p>
+      </article>
+
+      <article class="work work-3 reveal">
+        <div class="kicker">03 / Community</div>
+        <h3>Claude Code × n8n<br>コミュニティ</h3>
+        <div class="sub">累計 379名が参加中</div>
+        <ul>
+          <li>LINE：229名</li>
+          <li>Discord：150名</li>
+        </ul>
+        <p style="margin-top:16px">AIエージェント設計の軸として、日本語で学び合える場を運営。</p>
+      </article>
+
+      <article class="work work-4 reveal">
+        <div class="kicker">04 / X</div>
+        <h3>X発信<br>@hanabusa104</h3>
+        <div class="sub">1,754 フォロワー</div>
+        <p>「地方こそAIを」を旗に、毎日発信。中小企業・一人社長・個人事業主・副業層に向けて、手作業に時間を食われない人が増えていく仕組みをつくっています。</p>
+        <div style="margin-top:20px">
+          <a href="https://x.com/hanabusa104" target="_blank" rel="noopener" class="btn btn-ghost" style="padding:12px 22px; font-size:13px"><span class="arr">▸</span> @hanabusa104</a>
+        </div>
+      </article>
+
+      <article class="work work-5 reveal">
+        <div class="kicker">05 / Live</div>
+        <h3>LIVE配信<br>n8n完全攻略バイブル</h3>
+        <div class="sub">2026.04.18&nbsp;20:00–22:00 ／ 本編120分</div>
+        <p>「もう手作業に人生を食われない人になる」をテーマに、n8nの5層構造設計と、最初の3本のデモを2時間で解説したライブ。</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="sec about" data-screen-label="06 About">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="wrap">
+    <div class="sectop reveal">
+      <div class="eyebrow">— 06 —</div>
+      <div class="enlabel">ABOUT</div>
+      <div class="jplabel">はな、という一人の人間のこと。</div>
+    </div>
+
+    <div class="about-top">
+      <div class="about-photo reveal">
+        <img src="assets/hanabusa-square.jpg" alt="はな／Hanabusa portrait" loading="lazy">
+      </div>
+      <div class="about-meta reveal">
+        <div class="row"><div class="k">Name</div><div class="v">はな ／ Hanabusa</div></div>
+        <div class="row"><div class="k">Work</div><div class="v">n8n × Claude Code × 仕組み化設計</div></div>
+        <div class="row"><div class="k">X</div><div class="v" style="font-family:var(--mono)">@hanabusa104</div></div>
+      </div>
+    </div>
+
+    <div class="about-story">
+      <p class="reveal">工場で10年、指示待ちの時間を過ごしました。転職を5回繰り返し、海外独立を目前にして断念。東京からも敗走しました。</p>
+      <p class="reveal">それでも、もう一度やり直したくて、AIを独学で始めました。独立はできた。けれど、月180時間の手作業に溺れました。「AIの作業員」になっていたのです。</p>
+      <div class="big reveal">そこから辿り着いたのが、n8nでした。<br>「作業する人」から「設計する人」への移行を、同じように挫折した人と一緒にやっていきたいと思っています。</div>
+    </div>
+
+    <div class="timeline reveal">
+      <div class="tl-row"><div class="year">2015 — 2024</div><div class="ev">工場勤務 10年（手取り17万円・夜勤あり）</div></div>
+      <div class="tl-row"><div class="year">同期間</div><div class="ev">転職 5回 ／ 指示待ちの10年</div></div>
+      <div class="tl-row"><div class="year">2024</div><div class="ev">海外独立を目前に断念 ／ 東京から敗走</div></div>
+      <div class="tl-row"><div class="year">2024 — 2025</div><div class="ev">AI独学で再起 ／ 独立するも月180時間の手作業に溺れる</div></div>
+      <div class="tl-row"><div class="year">2025</div><div class="ev">n8nで「仕組みを作る側」に移行</div></div>
+      <div class="tl-row now"><div class="year">現在 ／ 46</div><div class="ev">ワークフロー500本超設計 ／ コミュニティ379名運営</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== VOICES ===================== -->
+<section class="sec voices" data-screen-label="07 Voices">
+  <div class="blob blob-1"></div>
+  <div class="wrap">
+    <div class="sectop reveal">
+      <div class="eyebrow">— 07 —</div>
+      <div class="enlabel">VOICES</div>
+      <div class="jplabel">受講生の声。</div>
+    </div>
+    <div class="voices-grid">
+      <div class="voice reveal">
+        <div class="q">“</div>
+        <span class="num">Voice 01</span>
+        <p>「いかに上手く進めるか」ではなく「いかに地雷を踏まないか」が事前に分かる。一般的なn8n動画教材では語られない深い部分まで踏み込んでいます。</p>
+        <div class="who">— SEO会社運営</div>
+      </div>
+      <div class="voice reveal">
+        <div class="q">“</div>
+        <span class="num">Voice 02</span>
+        <p>『理解したつもり』で終わらず、実際に手を動かしながら学べる点が大きな魅力。最初の一歩で止まってしまいがちな私に、そっと背中を押してくれる教材でした。</p>
+        <div class="who">— 個人事業主 ／ ひとりコンサル</div>
+      </div>
+      <div class="voice reveal">
+        <div class="q">“</div>
+        <span class="num">Voice 03</span>
+        <p>単なる『ツールの操作マニュアル』ではありません。個人や会社の業務自動化を、永続的なビジネス資産に変えるための設計哲学です。</p>
+        <div class="who">— 個人事業主 ／ 農業 × AI</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CLOSING ===================== -->
+<section class="sec closing dark-sec" data-screen-label="08 Closing">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="wrap">
+    <div class="closing-inner">
+      <div class="sectop reveal">
+        <div class="eyebrow" style="color:var(--coral-l)">— 08 —</div>
+        <div class="enlabel" style="color:var(--cream)">CLOSING</div>
+      </div>
+      <h2 class="reveal">n8nは、<br><span class="em">楽する</span>ためじゃない。</h2>
+      <p class="sub reveal">大事なものに、時間を使い直すためのものです。</p>
+      <p class="body reveal">「どうせ自分なんて」と、一度諦めた方へ。<br>もう一度、始めるための場所は、用意してあります。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section class="sec contact" data-screen-label="09 Contact">
+  <div class="wrap">
+    <div class="sectop reveal">
+      <div class="eyebrow">— 09 —</div>
+      <div class="enlabel">CONTACT</div>
+      <div class="jplabel">つながる場所。</div>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-block reveal">
+        <div>
+          <div class="ck">01 / Social</div>
+          <div class="ct">日々の発信と、<br>つながる場所</div>
+        </div>
+        <ul>
+          <li>
+            <div class="lbl">X</div>
+            <div class="val mono"><a href="https://x.com/hanabusa104" target="_blank" rel="noopener">@hanabusa104</a></div>
+            <div class="meta">1,754 followers</div>
+          </li>
+          <li>
+            <div class="lbl">LINE</div>
+            <div class="val"><span class="placeholder">※招待リンク 要挿入</span></div>
+            <div class="meta">229 members</div>
+          </li>
+          <li>
+            <div class="lbl">Discord</div>
+            <div class="val"><span class="placeholder">※招待リンク 要挿入</span></div>
+            <div class="meta">150 members</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="contact-block reveal">
+        <div>
+          <div class="ck">02 / Product</div>
+          <div class="ct">教材・商品</div>
+        </div>
+        <ul>
+          <li>
+            <div class="lbl">Brain</div>
+            <div class="val">n8n完全攻略バイブル&nbsp;&nbsp;<span class="placeholder">※商品URL 要挿入</span></div>
+            <div class="meta">¥9,800</div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="contact-block reveal">
+        <div>
+          <div class="ck">03 / Inquiry</div>
+          <div class="ct">お問い合わせ</div>
+        </div>
+        <ul>
+          <li>
+            <div class="lbl">Email ／ Form</div>
+            <div class="val"><span class="placeholder">※連絡先 要挿入</span></div>
+            <div class="meta">—</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FOOTER ===================== -->
+<footer data-screen-label="10 Footer">
+  <div class="blob blob-1"></div>
+  <div class="wrap">
+    <div class="foot-mark">
+      <div class="logo">はな ／ Hanabusa</div>
+      <div class="tag">n8n × Claude Code × 仕組み化設計</div>
+      <div class="place"><span class="flame">地方こそ AI を。</span></div>
+      <div class="foot-div"></div>
+      <div class="foot-credit c2">© 2026 Hanabusa — All rights reserved.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
